@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Day</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800;900&display=swap');
+    :root {
+      --bg-main: #09090b;
+      --bg-panel: #101012;
+      --bg-card: #161619;
+      --border: #27272a;
+      --text-main: #f4f4f5;
+      --text-muted: #a1a1aa;
+      --accent-red: #dc2626;
+      --accent-red-soft: #ef4444;
+    }
+    html, body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      font-family: 'Cairo', 'Inter', system-ui, sans-serif;
+      scroll-behavior: smooth;
+    }
+    [dir="ltr"] body { font-family: 'Inter', 'Cairo', system-ui, sans-serif; }
+    .hero-wordmark {
+      font-family: 'Inter', 'Cairo', system-ui, sans-serif;
+      letter-spacing: -0.04em;
+      line-height: 1;
+    }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      transition: border-color 0.2s ease;
+    }
+    .panel { background: var(--bg-panel); border: 1px solid var(--border); }
+    .nav-btn {
+      display: flex; align-items: center; gap: 10px;
+      width: 100%; padding: 9px 12px; border-radius: 10px;
+      color: var(--text-muted); font-size: 0.9rem; font-weight: 500;
+      transition: background 0.15s, color 0.15s;
+      cursor: pointer; text-align: start;
+    }
+    .nav-btn:hover { background: rgba(220,38,38,0.1); color: var(--text-main); }
+    .nav-btn.active { background: rgba(220,38,38,0.18); color: #fca5a5; border: 1px solid rgba(220,38,38,0.45); }
+    .btn-red {
+      background: var(--accent-red); color: #fff; padding: 8px 14px;
+      border-radius: 10px; font-weight: 600; font-size: 0.875rem;
+      transition: filter 0.15s; cursor: pointer;
+    }
+    .btn-red:hover { filter: brightness(1.12); }
+    .btn-ghost {
+      background: rgba(255,255,255,0.05); color: var(--text-main);
+      border: 1px solid var(--border); padding: 7px 12px;
+      border-radius: 10px; font-size: 0.85rem; cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .btn-ghost:hover { background: rgba(255,255,255,0.1); border-color: #3f3f46; }
+    .inp {
+      background: #0c0c0e; border: 1px solid var(--border);
+      color: var(--text-main); border-radius: 10px;
+      padding: 8px 12px; font-size: 0.9rem; width: 100%; outline: none;
+    }
+    .inp:focus { border-color: var(--accent-red); }
+    .chk-row {
+      display: flex; align-items: center; gap: 12px;
+      padding: 10px 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: #111114;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .chk-row.done { background: rgba(220,38,38,0.11); border-color: rgba(220,38,38,0.45); }
+    .chk-box {
+      width: 22px; height: 22px; min-width: 22px; border-radius: 6px;
+      border: 2px solid #52525b; display: flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: all 0.15s; font-size: 13px; font-weight: 700;
+    }
+    .chk-box.done { background: var(--accent-red); border-color: var(--accent-red); color: #fff; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg-main); }
+    ::-webkit-scrollbar-thumb { background: #3f3f46; border-radius: 4px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col lg:flex-row">
+  <!-- Desktop Sidebar -->
+  <aside class="hidden lg:flex flex-col w-64 shrink-0 panel border-y-0 border-s-0 p-4 sticky top-0 h-screen overflow-y-auto">
+    <div class="flex items-center gap-2.5 mb-6 px-1">
+      <div class="w-9 h-9 rounded-xl bg-red-600/20 border border-red-500/50 flex items-center justify-center text-red-400 font-bold text-sm">MD</div>
+      <div>
+        <div class="font-bold text-base tracking-wide">My Day</div>
+        <div class="text-[11px] text-zinc-400" id="brand-sub">الاستمرارية قبل الكمال</div>
+      </div>
+    </div>
+    <nav id="desktop-nav" class="flex flex-col gap-1 flex-1"></nav>
+    <div class="pt-3 mt-3 border-t border-zinc-800 flex items-center justify-between gap-2">
+      <span id="save-pill-desk" class="text-[11px] px-2.5 py-1 rounded-full bg-zinc-800 text-zinc-300 border border-zinc-700">تم الحفظ</span>
+      <button onclick="toggleLanguage()" class="btn-ghost text-xs py-1 px-2.5" id="lang-btn-desk">EN</button>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="flex-1 flex flex-col min-w-0">
+    <header class="panel border-x-0 border-t-0 px-4 py-3 flex items-center justify-between lg:hidden sticky top-0 z-30">
+      <div class="flex items-center gap-2">
+        <button onclick="toggleMobileMenu()" class="p-2 rounded-lg bg-zinc-900 border border-zinc-700" aria-label="Menu">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+        <span class="font-bold tracking-wide text-red-400">My Day</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="save-pill-mob" class="text-[11px] px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-300 border border-zinc-700">تم الحفظ</span>
+        <button onclick="toggleLanguage()" class="btn-ghost text-xs py-1 px-2" id="lang-btn-mob">EN</button>
+      </div>
+    </header>
+
+    <div id="mobile-drawer" class="fixed inset-0 z-50 hidden lg:hidden">
+      <div class="absolute inset-0 bg-black/75" onclick="toggleMobileMenu()"></div>
+      <div class="relative w-72 max-w-[82vw] h-full panel p-4 overflow-y-auto flex flex-col">
+        <div class="flex items-center justify-between mb-4">
+          <span class="font-bold text-lg text-red-400">My Day</span>
+          <button onclick="toggleMobileMenu()" class="p-1.5 rounded-lg bg-zinc-800"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+        <nav id="mobile-nav" class="flex flex-col gap-1 flex-1"></nav>
+      </div>
+    </div>
+
+    <main id="app-content" class="flex-1 p-4 md:p-6 max-w-6xl w-full mx-auto pb-24 lg:pb-10 flex flex-col"></main>
+
+    <nav class="lg:hidden fixed bottom-0 inset-x-0 panel border-x-0 border-b-0 z-30 flex justify-around py-2 px-1" id="bottom-nav"></nav>
+  </div>
+
+  <!-- Modal Root -->
+  <div id="modal-root" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80">
+    <div id="modal-box" class="card w-full max-w-lg max-h-[88vh] overflow-y-auto p-5"></div>
+  </div>
+
+  <!-- Active Workout Fullscreen Overlay -->
+  <div id="active-workout-overlay" class="fixed inset-0 z-50 hidden bg-[#070708] flex flex-col"></div>
+
+  <!-- Toast Root -->
+  <div id="toast-root" class="fixed top-4 start-1/2 -translate-x-1/2 z-[60] flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+  const STORAGE_KEY = 'my_day_app_state_v2_red';
+  const LEGACY_KEY = 'my_day_app_state_v1';
+  const ACTIVE_WO_KEY = 'my_day_active_workout_v2';
+  const PENDING_SYNC_KEY = 'my_day_pending_sync_v2';
+
+  const TODAY_STR = () => {
+    const d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+  };
+  const uid = () => 'id_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2,7);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const safeNum = (v, d=0) => { const n = Number(v); return Number.isFinite(n) ? n : d; };
+  const t = (ar, en) => state.lang === 'ar' ? ar : en;
+
+  const NAV_ITEMS = [
+    { id:'dashboard', icon:'home', ar:'الرئيسية', en:'Home' },
+    { id:'habits', icon:'check-square', ar:'العادات اليومية', en:'Daily Habits' },
+    { id:'workouts', icon:'dumbbell', ar:'الرياضة', en:'Workouts' },
+    { id:'tasks', icon:'inbox', ar:'المهام', en:'Tasks' },
+    { id:'analytics', icon:'bar-chart-3', ar:'الإحصائيات', en:'Analytics' }
+  ];
+
+  const HABIT_CATS = {
+    islamic: { ar:'العادات الإيمانية', en:'Islamic Habits' },
+    academic: { ar:'العادات الدراسية', en:'Academic Habits' },
+    health: { ar:'الصحة البدنية', en:'Physical Health' },
+    discipline: { ar:'الانضباط الشخصي', en:'Personal Discipline' }
+  };
+
+  const WEEKDAYS_AR = ['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+  const WEEKDAYS_EN = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+
+  const EMPTY_MSG = () => t('لا توجد بيانات مسجلة بعد.', 'No data recorded yet.');
+
+  function createDefaultState() {
+    return {
+      lang: 'ar',
+      user: { displayName: '' },
+      prefs: {
+        defaultRestBetweenSets: 90,
+        defaultRestAfterEx: 120,
+        soundEnabled: true,
+        soundVolume: 0.7,
+        supabaseUrl: '',
+        supabaseAnonKey: '',
+        supabaseToken: '',
+        supabaseUserId: ''
+      },
+      habits: [
+        { id:'h_fajr', cat:'islamic', title_ar:'صلاة الفجر', title_en:'Fajr Prayer', days:[0,1,2,3,4,5,6], active:true, note:'' },
+        { id:'h_dhuhr', cat:'islamic', title_ar:'صلاة الظهر', title_en:'Dhuhr Prayer', days:[0,1,2,3,4,5,6], active:true, note:'' },
+        { id:'h_asr', cat:'islamic', title_ar:'صلاة العصر', title_en:'Asr Prayer', days:[0,1,2,3,4,5,6], active:true, note:'' },
+        { id:'h_maghrib', cat:'islamic', title_ar:'صلاة المغرب', title_en:'Maghrib Prayer', days:[0,1,2,3,4,5,6], active:true, note:'' },
+        { id:'h_isha', cat:'islamic', title_ar:'صلاة العشاء', title_en:'Isha Prayer', days:[0,1,2,3,4,5,6], active:true, note:'' },
+        { id:'h_quran', cat:'islamic', title_ar:'حفظ ثمن جديد من القرآن', title_en:'Memorize 1/8 Hizb (Thumn)', days:[0,1,2,3,4,5,6], active:true, note:'' },
+        { id:'h_adhkar_am', cat:'islamic', title_ar:'أذكار الصباح', title_en:'Morning Adhkar', days:[0,1,2,3,4,5,6], active:true, note:'' },
+        { id:'h_adhkar_pm', cat:'islamic', title_ar:'أذكار المساء', title_en:'Evening Adhkar', days:[0,1,2,3,4,5,6], active:true, note:'' },
+        { id:'h_rev_day', cat:'academic', title_ar:'مراجعة دروس اليوم', title_en:"Review Today's Lessons", days:[0,1,2,3,4,5,6], active:true, note:'' },
+        { id:'h_deep_study', cat:'academic', title_ar:'الدراسة المركزة', title_en:'Focused Study Session', days:[0,1,2,3,4,5,6], active:true, note:'' },
+        { id:'h_exercises', cat:'academic', title_ar:'حل التمارين', title_en:'Solve Practice Exercises', days:[0,1,2,3,4,5,6], active:true, note:'' },
+        { id:'h_homework', cat:'academic', title_ar:'إنجاز الواجبات', title_en:'Complete Homework', days:[0,1,2,3,4,5,6], active:true, note:'' },
+        { id:'h_workout', cat:'health', title_ar:'تنفيذ التدريب حسب البرنامج', title_en:'Follow Training Program', days:[1,3,6], active:true, note:'' },
+        { id:'h_water', cat:'health', title_ar:'شرب الماء', title_en:'Drink Water', days:[0,1,2,3,4,5,6], active:true, note:'' },
+        { id:'h_sleep', cat:'health', title_ar:'النوم الكافي', title_en:'Adequate Sleep', days:[0,1,2,3,4,5,6], active:true, note:'' },
+        { id:'h_phone', cat:'discipline', title_ar:'تقليل استعمال الهاتف', title_en:'Reduce Phone Usage', days:[0,1,2,3,4,5,6], active:true, note:'' },
+        { id:'h_read', cat:'discipline', title_ar:'القراءة', title_en:'Reading', days:[0,1,2,3,4,5,6], active:true, note:'' }
+      ],
+      habitLogs: {},
+      workoutRoutines: [],
+      workoutHistory: [],
+      tasks: [],
+      updatedAt: new Date().toISOString()
+    };
+  }
+
+  function loadState() {
+    const def = createDefaultState();
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_KEY);
+      if (!raw) return def;
+      const parsed = JSON.parse(raw);
+      return {
+        ...def,
+        ...parsed,
+        prefs: { ...def.prefs, ...(parsed.prefs || {}) },
+        workoutRoutines: Array.isArray(parsed.workoutRoutines) ? parsed.workoutRoutines : [],
+        workoutHistory: Array.isArray(parsed.workoutHistory) ? parsed.workoutHistory : []
+      };
+    } catch { return def; }
+  }
+
+  let state = loadState();
+  let currentPage = 'dashboard';
+  let habitDate = TODAY_STR();
+  let analyticsRange = 'week';
+  let activeCharts = [];
+  let activeWO = loadActiveWO();
+  let timerInterval = null;
+  let saveTimer = null;
+  let saveStatus = 'saved';
+  let expandedRoutineId = null;
+
+  function loadActiveWO() {
+    try {
+      const raw = localStorage.getItem(ACTIVE_WO_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch { return null; }
+  }
+  function saveActiveWO() {
+    try {
+      if (activeWO) localStorage.setItem(ACTIVE_WO_KEY, JSON.stringify(activeWO));
+      else localStorage.removeItem(ACTIVE_WO_KEY);
+    } catch {}
+  }
+
+  // ==================== SOUND ENGINE ====================
+  let audioCtx = null;
+  function getAudioCtx() {
+    if (!audioCtx) {
+      try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch {}
+    }
+    if (audioCtx && audioCtx.state === 'suspended') { audioCtx.resume().catch(()=>{}); }
+    return audioCtx;
+  }
+  function playSound(reason = 'rest') {
+    if (state.prefs.soundEnabled === false) return;
+    const ctx = getAudioCtx();
+    if (!ctx) return;
+    const vol = Math.max(0, Math.min(1, safeNum(state.prefs.soundVolume, 0.7)));
+    try {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.value = reason === 'finish' ? 880 : 660;
+      gain.gain.setValueAtTime(vol * 0.25, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + (reason === 'finish' ? 0.35 : 0.2));
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + (reason === 'finish' ? 0.36 : 0.22));
+    } catch {}
+  }
+
+  // ==================== AUTO-SAVE + SUPABASE SYNC ====================
+  function setSaveStatus(status) {
+    saveStatus = status;
+    const map = {
+      saving: { ar:'جارٍ الحفظ...', en:'Saving...', cls:'bg-amber-500/15 text-amber-300 border-amber-500/40' },
+      saved: { ar:'تم الحفظ', en:'Saved', cls:'bg-zinc-800 text-zinc-200 border-zinc-700' },
+      failed: { ar:'فشل الحفظ (محفوظ محلياً)', en:'Save failed', cls:'bg-red-500/20 text-red-300 border-red-500/50' }
+    };
+    const info = map[status] || map.saved;
+    ['save-pill-desk','save-pill-mob'].forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = info[state.lang];
+      el.className = 'text-[11px] px-2.5 py-0.5 rounded-full border ' + info.cls;
+    });
+  }
+
+  function hasSupabaseConfig() {
+    return !!(state.prefs.supabaseUrl && state.prefs.supabaseAnonKey && state.prefs.supabaseToken && state.prefs.supabaseUserId);
+  }
+
+  async function syncToSupabase(payload) {
+    const url = state.prefs.supabaseUrl.replace(/\/$/, '') + '/rest/v1/app_state_snapshots';
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'apikey': state.prefs.supabaseAnonKey,
+        'Authorization': 'Bearer ' + state.prefs.supabaseToken,
+        'Prefer': 'resolution=merge-duplicates'
+      },
+      body: JSON.stringify({
+        user_id: state.prefs.supabaseUserId,
+        state_json: payload,
+        client_updated_at: payload.updatedAt
+      })
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+  }
+
+  function persistState() {
+    state.updatedAt = new Date().toISOString();
+    setSaveStatus('saving');
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch {
+      setSaveStatus('failed');
+      return;
+    }
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(async () => {
+      if (!hasSupabaseConfig()) {
+        setSaveStatus('saved');
+        return;
+      }
+      try {
+        await syncToSupabase(state);
+        try { localStorage.removeItem(PENDING_SYNC_KEY); } catch {}
+        setSaveStatus('saved');
+      } catch {
+        try { localStorage.setItem(PENDING_SYNC_KEY, '1'); } catch {}
+        setSaveStatus('failed');
+      }
+    }, 350);
+  }
+
+  window.addEventListener('online', async () => {
+    try {
+      if (localStorage.getItem(PENDING_SYNC_KEY) && hasSupabaseConfig()) {
+        setSaveStatus('saving');
+        await syncToSupabase(state);
+        localStorage.removeItem(PENDING_SYNC_KEY);
+        setSaveStatus('saved');
+        toast(t('تمت مزامنة التغييرات مع Supabase', 'Pending changes synced to Supabase'));
+      }
+    } catch { setSaveStatus('failed'); }
+  });
+
+  // ==================== UI HELPERS ====================
+  function toast(msg, type = 'ok') {
+    const root = document.getElementById('toast-root');
+    const div = document.createElement('div');
+    div.className = 'px-4 py-2 rounded-xl text-sm font-medium border shadow-lg pointer-events-auto ' +
+      (type === 'err' ? 'bg-red-950/95 border-red-500/60 text-red-100' : 'bg-zinc-900/95 border-red-500/40 text-zinc-100');
+    div.textContent = msg;
+    root.appendChild(div);
+    setTimeout(() => div.remove(), 2600);
+  }
+  function openModal(html) {
+    const root = document.getElementById('modal-root');
+    document.getElementById('modal-box').innerHTML = html;
+    root.classList.remove('hidden');
+    root.classList.add('flex');
+    if (window.lucide) lucide.createIcons();
+  }
+  function closeModal() {
+    const root = document.getElementById('modal-root');
+    root.classList.add('hidden');
+    root.classList.remove('flex');
+  }
+  document.getElementById('modal-root').addEventListener('click', e => { if (e.target.id === 'modal-root') closeModal(); });
+  function toggleMobileMenu() { document.getElementById('mobile-drawer').classList.toggle('hidden'); }
+
+  function applyDirection() {
+    document.documentElement.lang = state.lang;
+    document.documentElement.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
+    const b1 = document.getElementById('lang-btn-desk'), b2 = document.getElementById('lang-btn-mob');
+    if (b1) b1.textContent = state.lang === 'ar' ? 'EN' : 'عربي';
+    if (b2) b2.textContent = state.lang === 'ar' ? 'EN' : 'عربي';
+    const sub = document.getElementById('brand-sub');
+    if (sub) sub.textContent = t('الاستمرارية قبل الكمال','Consistency over perfection');
+    setSaveStatus(saveStatus);
+  }
+  function toggleLanguage() {
+    state.lang = state.lang === 'ar' ? 'en' : 'ar';
+    persistState(); applyDirection(); renderNav(); renderPage();
+  }
+  function go(page) {
+    if (!NAV_ITEMS.some(item => item.id === page)) page = 'dashboard';
+    currentPage = page;
+    document.getElementById('mobile-drawer').classList.add('hidden');
+    renderNav(); renderPage();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function renderNav() {
+    const html = NAV_ITEMS.map(it => `
+      <button onclick="go('${it.id}')" class="nav-btn ${currentPage===it.id?'active':''}">
+        <i data-lucide="${it.icon}" class="w-4 h-4 shrink-0"></i>
+        <span class="truncate">${t(it.ar, it.en)}</span>
+      </button>`).join('');
+    document.getElementById('desktop-nav').innerHTML = html;
+    document.getElementById('mobile-nav').innerHTML = html;
+    document.getElementById('bottom-nav').innerHTML = NAV_ITEMS.map(it => `
+      <button onclick="go('${it.id}')" class="flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg ${currentPage===it.id?'text-red-400':'text-zinc-400'}">
+        <i data-lucide="${it.icon}" class="w-4 h-4"></i>
+        <span class="text-[10px]">${t(it.ar.split(' ')[0], it.en.split(' ')[0])}</span>
+      </button>`).join('');
+    if (window.lucide) lucide.createIcons();
+  }
+  function destroyCharts() { activeCharts.forEach(c => { try { c.destroy(); } catch {} }); activeCharts = []; }
+  function renderPage() {
+    destroyCharts();
+    const views = {
+      dashboard: viewDashboard,
+      habits: viewHabits,
+      workouts: viewWorkouts,
+      tasks: viewTasks,
+      analytics: viewAnalytics
+    };
+    document.getElementById('app-content').innerHTML = (views[currentPage] || viewDashboard)();
+    if (currentPage === 'analytics') drawAnalyticsCharts();
+    if (window.lucide) lucide.createIcons();
+    if (activeWO) renderActiveWorkoutOverlay();
+  }
+
+  // ==================== HABIT HELPERS ====================
+  function getHabitsForDate(dateStr) {
+    const dow = new Date(dateStr + 'T12:00:00').getDay();
+    return state.habits.filter(h => h.active && h.days.includes(dow));
+  }
+  function getHabitProgress(dateStr) {
+    const list = getHabitsForDate(dateStr);
+    const logs = state.habitLogs[dateStr] || {};
+    const done = list.filter(h => logs[h.id]).length;
+    return { total: list.length, done, pct: list.length ? Math.round((done/list.length)*100) : 0 };
+  }
+  function toggleHabit(dateStr, habitId) {
+    if (!state.habitLogs[dateStr]) state.habitLogs[dateStr] = {};
+    if (state.habitLogs[dateStr][habitId]) delete state.habitLogs[dateStr][habitId];
+    else state.habitLogs[dateStr][habitId] = true;
+    persistState(); renderPage();
+  }
+
+  // ==================== 1. MINIMALIST HOME PAGE ====================
+  function viewDashboard() {
+    return `
+      <section class="flex-1 min-h-[72vh] flex items-center justify-center px-6">
+        <div class="text-center select-none">
+          <h1 dir="ltr" class="hero-wordmark font-black text-6xl sm:text-8xl md:text-9xl text-zinc-100">
+            My <span class="text-red-600">Day</span>
+          </h1>
+          <div class="mx-auto mt-6 h-1 w-24 rounded-full bg-red-600/80"></div>
+          <button onclick="go('habits')" class="btn-red mt-8 inline-flex items-center gap-2 px-7 py-3 text-base rounded-xl shadow-lg shadow-red-950/50">
+            <i data-lucide="check-square" class="w-5 h-5"></i>
+            <span>${t('العادات اليومية','Daily Habits')}</span>
+          </button>
+        </div>
+      </section>`;
+  }
+
+  // ==================== 2. DAILY HABITS ====================
+  function viewHabits() {
+    const logs = state.habitLogs[habitDate] || {};
+    const prog = getHabitProgress(habitDate);
+    return `
+      <div class="space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 class="text-2xl font-bold">${t('العادات اليومية','Daily Habits')}</h1>
+            <p class="text-zinc-400 text-sm">${prog.done}/${prog.total} (${prog.pct}%)</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <input type="date" value="${habitDate}" onchange="habitDate=this.value;renderPage()" class="inp w-auto" />
+            <button onclick="openHabitModal()" class="btn-red text-xs">+ ${t('إضافة عادة','Add Habit')}</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          ${Object.keys(HABIT_CATS).map(catKey => {
+            const list = state.habits.filter(h => h.cat === catKey);
+            const c = HABIT_CATS[catKey];
+            return `<div class="card p-4">
+              <h2 class="font-semibold mb-3">${t(c.ar, c.en)}</h2>
+              <div class="space-y-2">
+                ${list.map(h => {
+                  const done = !!logs[h.id];
+                  return `<div class="chk-row ${done?'done':''} ${!h.active?'opacity-50':''}">
+                    <div class="chk-box ${done?'done':''}" onclick="toggleHabit('${habitDate}','${h.id}')">${done?'✓':''}</div>
+                    <div class="flex-1 min-w-0">
+                      <div class="text-sm font-medium ${done?'line-through text-zinc-400':''}">${esc(t(h.title_ar, h.title_en||h.title_ar))}</div>
+                      ${h.note ? `<div class="text-xs text-zinc-400 truncate">${esc(h.note)}</div>` : ''}
+                    </div>
+                    <button onclick="openHabitModal('${h.id}')" class="p-1 text-zinc-400 hover:text-white"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                    <button onclick="state.habits=state.habits.filter(x=>x.id!=='${h.id}');persistState();renderPage()" class="p-1 text-zinc-400 hover:text-red-400"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                  </div>`;
+                }).join('') || `<p class="text-xs text-zinc-500">${EMPTY_MSG()}</p>`}
+              </div>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>`;
+  }
+  function openHabitModal(id) {
+    const h = id ? state.habits.find(x => x.id === id) : { title_ar:'', title_en:'', cat:'islamic', days:[0,1,2,3,4,5,6], active:true, note:'' };
+    const dayNames = state.lang==='ar'?WEEKDAYS_AR:WEEKDAYS_EN;
+    openModal(`<h3 class="text-lg font-bold mb-4">${id?t('تعديل العادة','Edit Habit'):t('عادة جديدة','New Habit')}</h3>
+      <form onsubmit="saveHabitForm(event,'${id||''}')" class="space-y-3">
+        <input name="title_ar" required placeholder="${t('اسم العادة بالعربية','Habit name (Arabic)')}" value="${esc(h.title_ar)}" class="inp" />
+        <input name="title_en" placeholder="${t('الاسم بالإنجليزية (اختياري)','English name (optional)')}" value="${esc(h.title_en)}" class="inp" />
+        <select name="cat" class="inp">${Object.keys(HABIT_CATS).map(k=>`<option value="${k}" ${h.cat===k?'selected':''}>${t(HABIT_CATS[k].ar,HABIT_CATS[k].en)}</option>`).join('')}</select>
+        <div class="flex flex-wrap gap-1.5">${dayNames.map((dn,i)=>`<label class="text-xs px-2 py-1 rounded bg-zinc-900 border border-zinc-700 cursor-pointer"><input type="checkbox" name="days" value="${i}" ${h.days.includes(i)?'checked':''} class="me-1"/>${dn}</label>`).join('')}</div>
+        <input name="note" placeholder="${t('ملاحظة','Note')}" value="${esc(h.note)}" class="inp" />
+        <label class="flex items-center gap-1.5 text-sm"><input type="checkbox" name="active" ${h.active?'checked':''}/>${t('مفعّلة','Active')}</label>
+        <div class="flex justify-end gap-2"><button type="button" onclick="closeModal()" class="btn-ghost">${t('إلغاء','Cancel')}</button><button class="btn-red">${t('حفظ','Save')}</button></div>
+      </form>`);
+  }
+  function saveHabitForm(e, id) {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    const days = f.getAll('days').map(Number);
+    const data = { title_ar:f.get('title_ar').trim(), title_en:f.get('title_en').trim(), cat:f.get('cat'), days:days.length?days:[0,1,2,3,4,5,6], note:f.get('note').trim(), active:f.get('active')==='on' };
+    if (id) { const idx = state.habits.findIndex(x=>x.id===id); if (idx>-1) state.habits[idx] = {...state.habits[idx], ...data}; }
+    else state.habits.push({ id:uid(), ...data });
+    persistState(); closeModal(); renderPage();
+  }
+
+  // ==================== 3. WORKOUTS (الرياضة — STARTS EMPTY) ====================
+  function viewWorkouts() {
+    const dayNames = state.lang==='ar'?WEEKDAYS_AR:WEEKDAYS_EN;
+    return `
+      <div class="space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 class="text-2xl font-bold">${t('الرياضة','Workouts')}</h1>
+            <p class="text-zinc-400 text-sm">${t('برامجي التدريبية — My Routines','My Routines')}</p>
+          </div>
+          <button onclick="openRoutineModal()" class="btn-red flex items-center gap-1.5 text-sm">
+            <i data-lucide="plus" class="w-4 h-4"></i>${t('إنشاء روتين جديد','Create Routine')}
+          </button>
+        </div>
+
+        ${state.workoutRoutines.length === 0 ? `
+          <div class="card p-10 text-center space-y-3 border-dashed border-zinc-700">
+            <i data-lucide="dumbbell" class="w-10 h-10 text-red-500/70 mx-auto"></i>
+            <div class="text-lg font-semibold">${t('لا توجد روتينات تمرين بعد','No workout routines yet')}</div>
+            <p class="text-sm text-zinc-400 max-w-md mx-auto">${t('ابدأ بإنشاء روتينك التدريبي وإضافة التمارين التي تناسبك.','Start by creating your own workout routine and adding exercises manually.')}</p>
+            <button onclick="openRoutineModal()" class="btn-red text-sm mt-2">+ ${t('إنشاء أول روتين','Create First Routine')}</button>
+          </div>
+        ` : `
+          <div class="space-y-4">
+            ${state.workoutRoutines.map((r, rIdx) => {
+              const isOpen = expandedRoutineId === r.id || state.workoutRoutines.length === 1;
+              return `
+                <div class="card p-5 space-y-4 border-zinc-800">
+                  <div class="flex flex-wrap items-start justify-between gap-3">
+                    <div class="flex-1 min-w-[200px]">
+                      <div class="flex items-center gap-2">
+                        <span class="text-xs px-2 py-0.5 rounded bg-red-600/20 text-red-300 border border-red-500/30">${r.day !== '' && r.day !== null && r.day !== undefined ? dayNames[Number(r.day)] : t('مرن','Flexible')}</span>
+                        <span class="text-xs text-zinc-400">${r.exercises.length} ${t('تمارين','exercises')}</span>
+                      </div>
+                      <h2 class="text-xl font-bold mt-1.5">${esc(r.name)}</h2>
+                      ${r.description ? `<p class="text-sm text-zinc-400 mt-0.5">${esc(r.description)}</p>` : ''}
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <button onclick="startRoutine('${r.id}')" class="btn-red flex items-center gap-1.5 text-sm">
+                        <i data-lucide="play" class="w-4 h-4"></i>${t('ابدأ الروتين','Start Routine')}
+                      </button>
+                      <button onclick="expandedRoutineId=expandedRoutineId==='${r.id}'?null:'${r.id}';renderPage()" class="btn-ghost text-xs">${isOpen?t('إخفاء التمارين','Hide'):t('إدارة التمارين','Manage')}</button>
+                      <button onclick="moveRoutine(${rIdx},-1)" class="btn-ghost text-xs px-2">↑</button>
+                      <button onclick="moveRoutine(${rIdx},1)" class="btn-ghost text-xs px-2">↓</button>
+                      <button onclick="openRoutineModal('${r.id}')" class="btn-ghost text-xs px-2"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                      <button onclick="duplicateRoutine('${r.id}')" class="btn-ghost text-xs px-2"><i data-lucide="copy" class="w-3.5 h-3.5"></i></button>
+                      <button onclick="deleteRoutine('${r.id}')" class="btn-ghost text-xs px-2 text-red-400"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                    </div>
+                  </div>
+
+                  ${isOpen ? `
+                    <div class="pt-3 border-t border-zinc-800 space-y-3">
+                      <div class="flex items-center justify-between">
+                        <h3 class="text-sm font-semibold text-zinc-300">${t('تمارين هذا الروتين','Exercises')}</h3>
+                        <button onclick="openExerciseModal('${r.id}')" class="btn-ghost text-xs border-red-500/40 text-red-300 hover:bg-red-500/10">+ ${t('إضافة تمرين','Add Exercise')}</button>
+                      </div>
+                      ${r.exercises.length === 0 ? `<p class="text-xs text-zinc-500 py-3">${t('لم تتم إضافة أي تمارين بعد. اضغط "إضافة تمرين".','No exercises added yet. Click Add Exercise.')}</p>` :
+                        r.exercises.map((ex, eIdx) => `
+                          <div class="p-3.5 rounded-xl bg-[#101013] border border-zinc-800 space-y-2.5">
+                            <div class="flex flex-wrap items-start justify-between gap-2">
+                              <div>
+                                <div class="font-semibold text-sm">${esc(ex.name)} ${ex.muscleGroup?`<span class="text-[11px] font-normal px-2 py-0.5 rounded bg-zinc-800 text-zinc-300 ms-1">${esc(ex.muscleGroup)}</span>`:''}</div>
+                                ${ex.description?`<div class="text-xs text-zinc-400 mt-0.5">${esc(ex.description)}</div>`:''}
+                              </div>
+                              <div class="flex items-center gap-1">
+                                <button onclick="moveExercise('${r.id}',${eIdx},-1)" class="btn-ghost text-xs px-2 py-0.5">↑</button>
+                                <button onclick="moveExercise('${r.id}',${eIdx},1)" class="btn-ghost text-xs px-2 py-0.5">↓</button>
+                                <button onclick="openExerciseModal('${r.id}','${ex.id}')" class="btn-ghost text-xs px-2 py-0.5">${t('تعديل','Edit')}</button>
+                                <button onclick="deleteExercise('${r.id}','${ex.id}')" class="btn-ghost text-xs px-2 py-0.5 text-red-400">✕</button>
+                              </div>
+                            </div>
+                            <div class="flex flex-wrap gap-3 text-xs text-zinc-400">
+                              <span>${t('المجموعات:','Sets:')} <strong class="text-zinc-200">${ex.sets.length}</strong></span>
+                              <span>${t('راحة بين المجموعات:','Rest between sets:')} <strong class="text-zinc-200">${ex.restBetweenSets}s</strong></span>
+                              <span>${t('راحة بعد التمرين:','Rest after exercise:')} <strong class="text-zinc-200">${ex.restAfterExercise}s</strong></span>
+                              ${ex.durationSec>0?`<span>${t('مدة التمرين:','Duration:')} <strong class="text-red-300">${ex.durationSec}s</strong></span>`:''}
+                            </div>
+                            <div class="flex flex-wrap gap-1.5">
+                              ${ex.sets.map((st, sIdx) => `<span class="text-xs px-2.5 py-1 rounded-lg bg-zinc-900 border border-zinc-700">${t('م','S')}${sIdx+1}: ${ex.durationSec>0?`${st.dur||ex.durationSec}s`:`${st.reps} ${t('تكرار','reps')}`}</span>`).join('')}
+                            </div>
+                            ${ex.notes?`<div class="text-xs text-zinc-500 italic">${esc(ex.notes)}</div>`:''}
+                          </div>
+                        `).join('')}
+                    </div>
+                  ` : ''}
+                </div>`;
+            }).join('')}
+          </div>
+        `}
+      </div>`;
+  }
+
+  function openRoutineModal(id) {
+    const r = id ? state.workoutRoutines.find(x => x.id === id) : { name:'', description:'', day:1 };
+    const dayNames = state.lang==='ar'?WEEKDAYS_AR:WEEKDAYS_EN;
+    openModal(`<h3 class="text-lg font-bold mb-4">${id?t('تعديل الروتين','Edit Routine'):t('روتين تمرين جديد','Create New Routine')}</h3>
+      <form onsubmit="saveRoutineForm(event,'${id||''}')" class="space-y-3">
+        <input name="name" required placeholder="${t('اسم الروتين (مثال: الجزء العلوي)','Routine name (e.g. Upper Body)')}" value="${esc(r.name)}" class="inp" />
+        <textarea name="description" placeholder="${t('وصف اختياري','Optional description')}" class="inp" rows="2">${esc(r.description||'')}</textarea>
+        <select name="day" class="inp">
+          <option value="">${t('يوم مرن','Flexible day')}</option>
+          ${dayNames.map((d,i)=>`<option value="${i}" ${String(r.day)===String(i)?'selected':''}>${d}</option>`).join('')}
+        </select>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal()" class="btn-ghost">${t('إلغاء','Cancel')}</button>
+          <button class="btn-red">${t('حفظ','Save')}</button>
+        </div>
+      </form>`);
+  }
+  function saveRoutineForm(e, id) {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    const data = { name: f.get('name').trim(), description: f.get('description').trim(), day: f.get('day') === '' ? null : Number(f.get('day')) };
+    if (id) {
+      const idx = state.workoutRoutines.findIndex(x=>x.id===id);
+      if (idx>-1) state.workoutRoutines[idx] = { ...state.workoutRoutines[idx], ...data };
+    } else {
+      const newId = uid();
+      state.workoutRoutines.push({ id:newId, ...data, exercises:[] });
+      expandedRoutineId = newId;
+    }
+    persistState(); closeModal(); renderPage();
+  }
+  function moveRoutine(idx, dir) {
+    const tgt = idx + dir;
+    if (tgt < 0 || tgt >= state.workoutRoutines.length) return;
+    [state.workoutRoutines[idx], state.workoutRoutines[tgt]] = [state.workoutRoutines[tgt], state.workoutRoutines[idx]];
+    persistState(); renderPage();
+  }
+  function duplicateRoutine(id) {
+    const orig = state.workoutRoutines.find(x=>x.id===id);
+    if (!orig) return;
+    const copy = JSON.parse(JSON.stringify(orig));
+    copy.id = uid();
+    copy.name += ' (' + t('نسخة','Copy') + ')';
+    copy.exercises.forEach(e => e.id = uid());
+    state.workoutRoutines.push(copy);
+    persistState(); renderPage();
+  }
+  function deleteRoutine(id) {
+    openModal(`<h3 class="text-lg font-bold mb-2 text-red-400">${t('حذف الروتين؟','Delete Routine?')}</h3>
+      <p class="text-sm text-zinc-400 mb-4">${t('سيتم حذف هذا الروتين وجميع التمارين داخله.','This will delete this routine and its exercises.')}</p>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeModal()" class="btn-ghost">${t('إلغاء','Cancel')}</button>
+        <button onclick="state.workoutRoutines=state.workoutRoutines.filter(x=>x.id!=='${id}');persistState();closeModal();renderPage()" class="btn-red">${t('حذف','Delete')}</button>
+      </div>`);
+  }
+
+  let modalSetsDraft = [];
+  function openExerciseModal(routineId, exId) {
+    const r = state.workoutRoutines.find(x => x.id === routineId);
+    if (!r) return;
+    const ex = exId ? r.exercises.find(x => x.id === exId) : {
+      name:'', description:'', category:'', muscleGroup:'',
+      restBetweenSets: state.prefs.defaultRestBetweenSets || 90,
+      restAfterExercise: state.prefs.defaultRestAfterEx || 120,
+      durationSec: 0, notes:'',
+      sets: [{reps:10,dur:0},{reps:10,dur:0},{reps:10,dur:0}]
+    };
+    modalSetsDraft = JSON.parse(JSON.stringify(ex.sets));
+    openModal(`<h3 class="text-lg font-bold mb-4">${exId?t('تعديل التمرين','Edit Exercise'):t('إضافة تمرين','Add Exercise')}</h3>
+      <form onsubmit="saveExerciseForm(event,'${routineId}','${exId||''}')" class="space-y-3">
+        <input name="name" required placeholder="${t('اسم التمرين (مثال: Push-ups)','Exercise name (e.g. Push-ups)')}" value="${esc(ex.name)}" class="inp" />
+        <input name="description" placeholder="${t('وصف اختياري','Optional description')}" value="${esc(ex.description||'')}" class="inp" />
+        <div class="grid grid-cols-2 gap-2">
+          <input name="muscleGroup" placeholder="${t('العضلة المستهدفة (اختياري)','Muscle group (optional)')}" value="${esc(ex.muscleGroup||'')}" class="inp" />
+          <input name="category" placeholder="${t('التصنيف (اختياري)','Category (optional)')}" value="${esc(ex.category||'')}" class="inp" />
+        </div>
+        <div class="grid grid-cols-3 gap-2 text-xs">
+          <label class="text-zinc-400">${t('راحة بين المجموعات (ث)','Rest/Set (s)')}<input type="number" min="0" name="restBetweenSets" value="${ex.restBetweenSets}" class="inp mt-1"/></label>
+          <label class="text-zinc-400">${t('راحة بعد التمرين (ث)','Rest After (s)')}<input type="number" min="0" name="restAfterExercise" value="${ex.restAfterExercise}" class="inp mt-1"/></label>
+          <label class="text-zinc-400">${t('مدة التمرين (ث، 0=تكرارات)','Duration (s, 0=reps)')}<input type="number" min="0" name="durationSec" value="${ex.durationSec||0}" class="inp mt-1" onchange="syncDraftDuration(this.value)"/></label>
+        </div>
+        <div class="p-3 rounded-xl bg-[#0e0e11] border border-zinc-800 space-y-2">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-semibold text-zinc-300">${t('تكرارات أو مدة كل مجموعة','Per-Set Targets')}</span>
+            <button type="button" onclick="addDraftSet()" class="text-red-400 hover:underline">+ ${t('مجموعة','Add Set')}</button>
+          </div>
+          <div id="draft-sets-list" class="space-y-1.5"></div>
+        </div>
+        <input name="notes" placeholder="${t('ملاحظات اختيارية','Optional notes')}" value="${esc(ex.notes||'')}" class="inp" />
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal()" class="btn-ghost">${t('إلغاء','Cancel')}</button>
+          <button class="btn-red">${t('حفظ التمرين','Save Exercise')}</button>
+        </div>
+      </form>`);
+    renderDraftSets(ex.durationSec > 0);
+  }
+  function renderDraftSets(isTimed) {
+    const el = document.getElementById('draft-sets-list');
+    if (!el) return;
+    el.innerHTML = modalSetsDraft.map((st, idx) => `
+      <div class="flex items-center gap-2 text-xs">
+        <span class="w-16 text-zinc-400">${t('مجموعة','Set')} ${idx+1}</span>
+        ${isTimed
+          ? `<input type="number" min="1" value="${st.dur||30}" onchange="modalSetsDraft[${idx}].dur=Number(this.value)" class="inp py-1 w-24" placeholder="sec" /> <span class="text-zinc-500">s</span>`
+          : `<input type="number" min="1" value="${st.reps||10}" onchange="modalSetsDraft[${idx}].reps=Number(this.value)" class="inp py-1 w-24" placeholder="reps" /> <span class="text-zinc-500">${t('تكرار','reps')}</span>`}
+        ${modalSetsDraft.length>1?`<button type="button" onclick="modalSetsDraft.splice(${idx},1);renderDraftSets(${isTimed})" class="text-zinc-500 hover:text-red-400 ms-auto">✕</button>`:''}
+      </div>`).join('');
+  }
+  function syncDraftDuration(val) { renderDraftSets(Number(val) > 0); }
+  function addDraftSet() {
+    const last = modalSetsDraft[modalSetsDraft.length-1] || {reps:10,dur:30};
+    modalSetsDraft.push({...last});
+    const durInp = document.querySelector('input[name="durationSec"]');
+    renderDraftSets(durInp && Number(durInp.value) > 0);
+  }
+  function saveExerciseForm(e, routineId, exId) {
+    e.preventDefault();
+    const r = state.workoutRoutines.find(x => x.id === routineId);
+    if (!r) return;
+    const f = new FormData(e.target);
+    const data = {
+      name: f.get('name').trim(),
+      description: f.get('description').trim(),
+      muscleGroup: f.get('muscleGroup').trim(),
+      category: f.get('category').trim(),
+      restBetweenSets: Math.max(0, safeNum(f.get('restBetweenSets'), 90)),
+      restAfterExercise: Math.max(0, safeNum(f.get('restAfterExercise'), 120)),
+      durationSec: Math.max(0, safeNum(f.get('durationSec'), 0)),
+      notes: f.get('notes').trim(),
+      sets: modalSetsDraft.map(s => ({ reps: Math.max(0, safeNum(s.reps, 10)), dur: Math.max(0, safeNum(s.dur, 30)) }))
+    };
+    if (exId) {
+      const idx = r.exercises.findIndex(x=>x.id===exId);
+      if (idx>-1) r.exercises[idx] = { ...r.exercises[idx], ...data };
+    } else {
+      r.exercises.push({ id:uid(), ...data });
+    }
+    persistState(); closeModal(); renderPage();
+  }
+  function moveExercise(rid, idx, dir) {
+    const r = state.workoutRoutines.find(x=>x.id===rid);
+    if (!r) return;
+    const tgt = idx + dir;
+    if (tgt<0 || tgt>=r.exercises.length) return;
+    [r.exercises[idx], r.exercises[tgt]] = [r.exercises[tgt], r.exercises[idx]];
+    persistState(); renderPage();
+  }
+  function deleteExercise(rid, eid) {
+    const r = state.workoutRoutines.find(x=>x.id===rid);
+    if (r) { r.exercises = r.exercises.filter(x=>x.id!==eid); persistState(); renderPage(); }
+  }
+
+  // ==================== LIVE WORKOUT MODE & TIMERS ====================
+  function startRoutine(routineId) {
+    const r = state.workoutRoutines.find(x => x.id === routineId);
+    if (!r || !r.exercises.length) {
+      toast(t('أضف تمريناً واحداً على الأقل قبل بدء الروتين.','Add at least one exercise before starting.'), 'err');
+      return;
+    }
+    getAudioCtx();
+    activeWO = {
+      sessionId: uid(),
+      routineId: r.id,
+      routineName: r.name,
+      startedAt: Date.now(),
+      exIdx: 0,
+      setIdx: 0,
+      paused: false,
+      timerMode: null,
+      timerEndAt: null,
+      timerRemainingPaused: 0,
+      timerLabel: '',
+      snapshot: JSON.parse(JSON.stringify(r.exercises)),
+      logs: []
+    };
+    saveActiveWO();
+    playSound('rest');
+    renderActiveWorkoutOverlay();
+    startLiveTicker();
+  }
+
+  function startLiveTicker() {
+    clearInterval(timerInterval);
+    timerInterval = setInterval(() => {
+      if (!activeWO) { clearInterval(timerInterval); return; }
+      if (!activeWO.paused && activeWO.timerEndAt) {
+        const rem = Math.ceil((activeWO.timerEndAt - Date.now()) / 1000);
+        const disp = document.getElementById('live-timer-val');
+        if (rem <= 0) {
+          const mode = activeWO.timerMode;
+          activeWO.timerEndAt = null;
+          activeWO.timerMode = null;
+          saveActiveWO();
+          playSound('rest');
+          toast(mode === 'exercise'
+            ? t('انتهت مدة التمرين! اضغط إتمام المجموعة للتأكيد.','Exercise time finished! Confirm completion when ready.')
+            : t('انتهت الراحة! هل أنت مستعد للمجموعة التالية؟','Rest finished. Ready for the next set?'));
+          renderActiveWorkoutOverlay();
+        } else if (disp) {
+          disp.textContent = rem + 's';
+        }
+      }
+    }, 300);
+  }
+
+  function renderActiveWorkoutOverlay() {
+    const ov = document.getElementById('active-workout-overlay');
+    if (!activeWO) { ov.classList.add('hidden'); return; }
+    ov.classList.remove('hidden');
+    const curEx = activeWO.snapshot[activeWO.exIdx];
+    const curSet = curEx.sets[activeWO.setIdx];
+    const totalSets = activeWO.snapshot.reduce((a,b)=>a+b.sets.length,0);
+    const doneSets = activeWO.logs.length;
+    const pct = totalSets ? Math.round((doneSets/totalSets)*100) : 0;
+    const isTimed = curEx.durationSec > 0;
+    const remSec = activeWO.paused
+      ? Math.max(0, Math.ceil(activeWO.timerRemainingPaused/1000))
+      : (activeWO.timerEndAt ? Math.max(0, Math.ceil((activeWO.timerEndAt - Date.now())/1000)) : 0);
+    const nextEx = activeWO.snapshot[activeWO.exIdx + 1];
+
+    ov.innerHTML = `
+      <div class="p-4 panel border-x-0 border-t-0 flex items-center justify-between gap-2">
+        <div>
+          <div class="font-bold text-lg text-red-400">${esc(activeWO.routineName)}</div>
+          <div class="text-xs text-zinc-400">${t('تمرين','Exercise')} ${activeWO.exIdx+1}/${activeWO.snapshot.length} • ${t('مجموعة','Set')} ${activeWO.setIdx+1}/${curEx.sets.length} • ${doneSets}/${totalSets} (${pct}%)</div>
+        </div>
+        <button onclick="finishWorkout()" class="btn-red text-xs">${t('إنهاء وحفظ','Finish Workout')}</button>
+      </div>
+      <div class="w-full h-1.5 bg-zinc-900"><div class="h-full bg-red-600 transition-all" style="width:${pct}%"></div></div>
+      <div class="flex-1 overflow-y-auto p-5 max-w-2xl w-full mx-auto flex flex-col justify-center gap-5">
+        <div class="card p-6 text-center space-y-3 border-red-900/40">
+          <div class="text-2xl font-bold">${esc(curEx.name)}</div>
+          ${curEx.muscleGroup?`<div class="text-xs text-red-300">${esc(curEx.muscleGroup)}</div>`:''}
+          <div class="text-4xl font-bold text-white py-2">
+            ${isTimed ? `${curSet.dur || curEx.durationSec}s` : `${curSet.reps} ${t('تكرار','reps')}`}
+          </div>
+
+          ${isTimed && !activeWO.timerMode ? `
+            <button onclick="startExerciseTimer()" class="btn-ghost border-red-500/40 text-red-300 text-sm">${t('بدء مؤقت التمرين','Start Exercise Timer')} (${curSet.dur||curEx.durationSec}s)</button>
+          ` : ''}
+
+          ${activeWO.timerMode ? `
+            <div class="p-4 rounded-xl bg-red-950/35 border border-red-500/40 space-y-2">
+              <div class="text-xs text-red-300">${esc(activeWO.timerLabel)} ${activeWO.paused?`(${t('متوقف','Paused')})`:''}</div>
+              <div id="live-timer-val" class="text-4xl font-bold text-red-400">${remSec}s</div>
+              <div class="flex justify-center flex-wrap gap-2">
+                <button onclick="addExtraRest(15)" class="btn-ghost text-xs">+15s</button>
+                <button onclick="addExtraRest(30)" class="btn-ghost text-xs">+30s</button>
+                <button onclick="skipTimer()" class="btn-ghost text-xs">${t('تخطي المؤقت','Skip Rest')}</button>
+              </div>
+            </div>
+          ` : ''}
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <button onclick="completeSet()" class="btn-red py-4 text-base col-span-2">${t('إتمام المجموعة ✓','Complete Set ✓')}</button>
+          <button onclick="skipSet()" class="btn-ghost py-3">${t('تخطي المجموعة','Skip Set')}</button>
+          <button onclick="togglePauseWorkout()" class="btn-ghost py-3">${activeWO.paused?t('استئناف','Resume'):t('إيقاف مؤقت','Pause')}</button>
+          <button onclick="nextExercise()" class="btn-ghost py-3">${t('التمرين التالي','Next Exercise')}</button>
+          <button onclick="cancelWorkout()" class="btn-ghost py-3 text-zinc-400">${t('إلغاء بدون حفظ','Discard')}</button>
+        </div>
+
+        <div class="flex justify-between text-xs text-zinc-500 px-1">
+          <span>${t('المتبقي:','Remaining exercises:')} ${Math.max(0, activeWO.snapshot.length - activeWO.exIdx - 1)}</span>
+          ${nextEx ? `<span>${t('التالي:','Next:')} ${esc(nextEx.name)}</span>` : ''}
+        </div>
+      </div>`;
+  }
+
+  function startExerciseTimer() {
+    const curEx = activeWO.snapshot[activeWO.exIdx];
+    const curSet = curEx.sets[activeWO.setIdx];
+    const sec = curSet.dur || curEx.durationSec || 30;
+    activeWO.paused = false;
+    activeWO.timerMode = 'exercise';
+    activeWO.timerLabel = t('مؤقت التمرين','Exercise Timer');
+    activeWO.timerEndAt = Date.now() + sec * 1000;
+    saveActiveWO(); renderActiveWorkoutOverlay();
+  }
+  function addExtraRest(sec) {
+    if (activeWO.paused) activeWO.timerRemainingPaused += sec * 1000;
+    else if (activeWO.timerEndAt) activeWO.timerEndAt += sec * 1000;
+    saveActiveWO(); renderActiveWorkoutOverlay();
+  }
+  function skipTimer() {
+    activeWO.timerEndAt = null; activeWO.timerMode = null; activeWO.timerRemainingPaused = 0;
+    saveActiveWO(); renderActiveWorkoutOverlay();
+  }
+  function togglePauseWorkout() {
+    if (!activeWO.paused) {
+      activeWO.paused = true;
+      activeWO.timerRemainingPaused = activeWO.timerEndAt ? Math.max(0, activeWO.timerEndAt - Date.now()) : 0;
+      activeWO.timerEndAt = null;
+    } else {
+      activeWO.paused = false;
+      if (activeWO.timerMode && activeWO.timerRemainingPaused > 0) {
+        activeWO.timerEndAt = Date.now() + activeWO.timerRemainingPaused;
+      }
+      activeWO.timerRemainingPaused = 0;
+    }
+    saveActiveWO(); renderActiveWorkoutOverlay();
+  }
+  function completeSet() {
+    const curEx = activeWO.snapshot[activeWO.exIdx];
+    const curSet = curEx.sets[activeWO.setIdx];
+    activeWO.logs.push({
+      exerciseName: curEx.name, setNumber: activeWO.setIdx + 1,
+      reps: curEx.durationSec > 0 ? 0 : curSet.reps,
+      dur: curEx.durationSec > 0 ? (curSet.dur || curEx.durationSec) : 0
+    });
+    activeWO.paused = false;
+    if (activeWO.setIdx + 1 < curEx.sets.length) {
+      activeWO.setIdx++;
+      if (curEx.restBetweenSets > 0) {
+        activeWO.timerMode = 'rest';
+        activeWO.timerLabel = t('راحة بين المجموعات','Rest between sets');
+        activeWO.timerEndAt = Date.now() + curEx.restBetweenSets * 1000;
+      } else skipTimer();
+    } else if (activeWO.exIdx + 1 < activeWO.snapshot.length) {
+      activeWO.exIdx++;
+      activeWO.setIdx = 0;
+      playSound('rest');
+      if (curEx.restAfterExercise > 0) {
+        activeWO.timerMode = 'rest';
+        activeWO.timerLabel = t('راحة بعد التمرين','Rest between exercises');
+        activeWO.timerEndAt = Date.now() + curEx.restAfterExercise * 1000;
+      } else skipTimer();
+    } else {
+      skipTimer();
+      toast(t('أنهيت جميع المجموعات! اضغط إنهاء وحفظ.','All sets finished! Tap Finish Workout to save.'));
+    }
+    saveActiveWO(); renderActiveWorkoutOverlay();
+  }
+  function skipSet() {
+    const curEx = activeWO.snapshot[activeWO.exIdx];
+    if (activeWO.setIdx + 1 < curEx.sets.length) activeWO.setIdx++;
+    else if (activeWO.exIdx + 1 < activeWO.snapshot.length) { activeWO.exIdx++; activeWO.setIdx = 0; }
+    skipTimer();
+  }
+  function nextExercise() {
+    if (activeWO.exIdx + 1 < activeWO.snapshot.length) {
+      activeWO.exIdx++; activeWO.setIdx = 0; playSound('rest'); skipTimer();
+    }
+  }
+  function cancelWorkout() {
+    activeWO = null; saveActiveWO(); clearInterval(timerInterval);
+    document.getElementById('active-workout-overlay').classList.add('hidden');
+  }
+  function finishWorkout() {
+    if (!activeWO) return;
+    const exists = state.workoutHistory.some(x => x.id === activeWO.sessionId);
+    if (activeWO.logs.length && !exists) {
+      const durationSec = Math.max(1, Math.round((Date.now() - activeWO.startedAt)/1000));
+      state.workoutHistory.push({
+        id: activeWO.sessionId,
+        routineName: activeWO.routineName,
+        date: TODAY_STR(),
+        durationSec,
+        setsCompleted: activeWO.logs.length,
+        totalReps: activeWO.logs.reduce((a,b)=>a+safeNum(b.reps),0),
+        logs: activeWO.logs
+      });
+      persistState();
+      playSound('finish');
+      toast(t('تم حفظ التمرين!','Workout saved!'));
+    }
+    cancelWorkout();
+    go('analytics');
+  }
+  if (activeWO) startLiveTicker();
+
+  // ==================== 4. TASKS ====================
+  function viewTasks() {
+    return `
+      <div class="space-y-5">
+        <div class="flex items-center justify-between">
+          <h1 class="text-2xl font-bold">${t('المهام','Tasks')}</h1>
+          <button onclick="openTaskModal()" class="btn-red text-xs">+ ${t('إضافة مهمة','Add Task')}</button>
+        </div>
+        ${state.tasks.length ? `<div class="space-y-2">${state.tasks.map(tk=>`
+          <div class="chk-row ${tk.completed?'done':''}">
+            <div class="chk-box ${tk.completed?'done':''}" onclick="toggleTask('${tk.id}')">${tk.completed?'✓':''}</div>
+            <span class="text-sm flex-1 ${tk.completed?'line-through text-zinc-400':''}">${esc(tk.title)}</span>
+            <button onclick="state.tasks=state.tasks.filter(x=>x.id!=='${tk.id}');persistState();renderPage()" class="text-zinc-500 hover:text-red-400 text-xs">✕</button>
+          </div>`).join('')}</div>` : `<div class="card p-10 text-center text-zinc-500">${EMPTY_MSG()}</div>`}
+      </div>`;
+  }
+  function toggleTask(id) {
+    const tk = state.tasks.find(x => x.id === id);
+    if (tk) { tk.completed = !tk.completed; persistState(); renderPage(); }
+  }
+  function openTaskModal() {
+    openModal(`<h3 class="text-lg font-bold mb-3">${t('مهمة جديدة','New Task')}</h3>
+      <form onsubmit="saveTask(event)" class="space-y-3">
+        <input name="title" required placeholder="${t('عنوان المهمة','Task title')}" class="inp" />
+        <div class="flex justify-end gap-2"><button type="button" onclick="closeModal()" class="btn-ghost">${t('إلغاء','Cancel')}</button><button class="btn-red">${t('إضافة','Add')}</button></div>
+      </form>`);
+  }
+  function saveTask(e) { e.preventDefault(); const f=new FormData(e.target); state.tasks.push({id:uid(),title:f.get('title').trim(),completed:false}); persistState(); closeModal(); renderPage(); }
+
+  // ==================== 5. ANALYTICS (الإحصائيات) ====================
+  function viewAnalytics() {
+    const loggedDays = Object.keys(state.habitLogs).length;
+    const totalWorkouts = state.workoutHistory.length;
+    const completedTasks = state.tasks.filter(x => x.completed).length;
+    return `
+      <div class="space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h1 class="text-2xl font-bold">${t('الإحصائيات','Analytics')}</h1>
+          <div class="flex gap-1.5">
+            ${['week','month','all'].map(r=>`<button onclick="analyticsRange='${r}';renderPage()" class="${analyticsRange===r?'btn-red':'btn-ghost'} text-xs">${r==='week'?t('أسبوعي','Week'):(r==='month'?t('شهري','Month'):t('الكل','All'))}</button>`).join('')}
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="card p-4">
+            <div class="text-xs text-zinc-400">${t('أيام تتبع العادات','Tracked Habit Days')}</div>
+            <div class="text-2xl font-bold text-red-400 mt-1">${loggedDays}</div>
+          </div>
+          <div class="card p-4">
+            <div class="text-xs text-zinc-400">${t('التمارين المكتملة','Completed Workouts')}</div>
+            <div class="text-2xl font-bold mt-1">${totalWorkouts}</div>
+          </div>
+          <div class="card p-4">
+            <div class="text-xs text-zinc-400">${t('المهام المنجزة','Completed Tasks')}</div>
+            <div class="text-2xl font-bold mt-1">${completedTasks}</div>
+          </div>
+        </div>
+        <div class="card p-4">
+          <h2 class="font-semibold mb-3">${t('انتظام العادات','Habit Consistency')}</h2>
+          ${loggedDays ? `<div class="relative h-64"><canvas id="chart-analytics-habits"></canvas></div>` : `<p class="text-sm text-zinc-500 py-8 text-center">${t('ابدأ بتتبع عاداتك لرؤية إحصائياتك الحقيقية.','Start tracking your habits to see your statistics.')}</p>`}
+        </div>
+      </div>`;
+  }
+  function drawAnalyticsCharts() {
+    const c = document.getElementById('chart-analytics-habits');
+    if (!c || !Object.keys(state.habitLogs).length || !window.Chart) return;
+    const count = analyticsRange==='week'?7:(analyticsRange==='month'?30:Math.max(7,Object.keys(state.habitLogs).length));
+    const labels=[], data=[];
+    for(let i=count-1;i>=0;i--){
+      const d=new Date(); d.setDate(d.getDate()-i);
+      const ds=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+      labels.push(ds.slice(5));
+      data.push(getHabitProgress(ds).pct);
+    }
+    activeCharts.push(new Chart(c,{
+      type:'bar',
+      data:{ labels, datasets:[{ label:'%', data, backgroundColor:'#dc2626', borderRadius:6 }] },
+      options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{ x:{ticks:{color:'#a1a1aa'}}, y:{ticks:{color:'#a1a1aa'}, min:0, max:100} } }
+    }));
+  }
+
+  // Boot
+  applyDirection();
+  renderNav();
+  renderPage();
+  </script>
+</body>
+</html>
